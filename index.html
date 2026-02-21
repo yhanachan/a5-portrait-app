@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>A5 アール・ヌーヴォー ポートレート</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #f3f4f6;
+      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+    }
+    .preview-wrapper {
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      background-color: #e5e7eb;
+      padding: 20px 0;
+    }
+    .a5-paper {
+      width: 148mm;
+      height: 210mm;
+      background-color: #fcfbf8;
+      position: relative;
+      box-sizing: border-box;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 3.333c-1.333 0-2.667.667-4 2-1.333-1.333-2.667-2-4-2S9.333 4 8 5.333c-1.333-1.333-2.667-2-4-2S1.333 4 0 5.333v29.334c1.333 0 2.667-.667 4-2 1.333 1.333 2.667 2 4 2s2.667-.667 4-2c1.333 1.333 2.667 2 4 2s2.667-.667 4-2c1.333 1.333 2.667 2 4 2s2.667-.667 4-2c1.333 1.333 2.667 2 4 2V5.333C38.667 4 37.333 3.333 36 3.333s-2.667.667-4 2c-1.333-1.333-2.667-2-4-2s-2.667.667-4 2c-1.333-1.333-2.667-2-4-2z' fill='%23e0d8c8' fill-opacity='0.15' fill-rule='evenodd'/%3E%3C/svg%3E");
+    }
+    .art-nouveau-frame {
+      position: absolute;
+      top: 6mm; left: 6mm; right: 6mm; bottom: 6mm;
+      border: 1.5mm solid #8b7355;
+      border-radius: 8mm;
+      pointer-events: none;
+    }
+    .art-nouveau-frame::before, .art-nouveau-frame::after {
+      content: ''; position: absolute; border: 0.5mm solid #8b7355; border-radius: 5mm;
+    }
+    .art-nouveau-frame::before { top: 2mm; left: 2mm; right: 2mm; bottom: 2mm; }
+    .art-nouveau-frame::after { top: -4mm; left: -4mm; right: -4mm; bottom: -4mm; border-radius: 10mm; }
+    .photo-area {
+      position: absolute;
+      top: 50mm;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 50mm;
+      height: 50mm;
+      border-radius: 50%;
+      overflow: hidden;
+      background-color: #ddd;
+      border: 0.5mm solid #8b7355;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-area img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: center;
+    }
+    .brand-icon {
+      position: absolute;
+      bottom: 50mm;
+      left: 50%;
+      transform: translate(-50%, 50%) rotate(180deg);
+      width: 20mm;
+      height: 20mm;
+      pointer-events: none;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      .a5-paper, .a5-paper * { visibility: visible; }
+      .a5-paper {
+        position: absolute;
+        left: 0; top: 0;
+        margin: 0;
+        transform: none !important;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      @page {
+        size: A5 portrait;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col h-screen text-gray-800">
+
+  <div class="bg-white shadow-md p-4 z-10 flex-shrink-0" id="control-panel">
+    <h1 class="text-lg font-bold text-center mb-3 text-amber-900">ポートレート作成 (A5印刷用)</h1>
+    
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">1. 写真を撮影・選択</label>
+        <input type="file" id="image-input" accept="image/*" capture="user" class="block w-full text-sm text-gray-500
+          file:mr-4 file:py-2 file:px-4
+          file:rounded-full file:border-0
+          file:text-sm file:font-semibold
+          file:bg-amber-50 file:text-amber-700
+          hover:file:bg-amber-100
+        "/>
+      </div>
+
+      <div id="adjust-controls" class="hidden space-y-2">
+        <label class="block text-sm font-medium text-gray-700">2. 位置・ズーム調整</label>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs w-10">ズーム</span>
+          <input type="range" id="zoom-slider" min="1" max="3" step="0.1" value="1" class="flex-1 accent-amber-600">
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs w-10">上下</span>
+          <input type="range" id="y-slider" min="-50" max="50" step="1" value="0" class="flex-1 accent-amber-600">
+        </div>
+        <div class="flex items-center space-x-2">
+          <span class="text-xs w-10">左右</span>
+          <input type="range" id="x-slider" min="-50" max="50" step="1" value="0" class="flex-1 accent-amber-600">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">3. 画像フィルター</label>
+        <div class="flex space-x-4">
+          <label class="flex items-center">
+            <input type="radio" name="filter" value="none" checked class="text-amber-600 accent-amber-600">
+            <span class="ml-2 text-sm">オリジナル</span>
+          </label>
+          <label class="flex items-center">
+            <input type="radio" name="filter" value="line" class="text-amber-600 accent-amber-600">
+            <span class="ml-2 text-sm">モノクロライン調</span>
+          </label>
+          <label class="flex items-center">
+            <input type="radio" name="filter" value="sepia" class="text-amber-600 accent-amber-600">
+            <span class="ml-2 text-sm">セピア風</span>
+          </label>
+        </div>
+      </div>
+
+      <button onclick="window.print()" class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-4 rounded shadow">
+        作品を印刷する
+      </button>
+    </div>
+  </div>
+
+  <div class="preview-wrapper flex-1 overflow-auto" id="preview-wrapper">
+    <div class="a5-paper" id="a5-paper">
+      
+      <div class="art-nouveau-frame"></div>
+      
+      <svg class="absolute top-0 left-0 w-full h-full pointer-events-none" viewBox="0 0 148 210" preserveAspectRatio="none">
+        <path d="M 12 25 Q 12 12 25 12" fill="none" stroke="#8b7355" stroke-width="1" />
+        <path d="M 136 25 Q 136 12 123 12" fill="none" stroke="#8b7355" stroke-width="1" />
+        <path d="M 12 185 Q 12 198 25 198" fill="none" stroke="#8b7355" stroke-width="1" />
+        <path d="M 136 185 Q 136 198 123 198" fill="none" stroke="#8b7355" stroke-width="1" />
+      </svg>
+
+      <div class="photo-area">
+        <span id="placeholder-text" class="text-gray-400 text-xs text-center px-2">写真を選択<br>してください</span>
+        <img id="preview-img" src="" alt="顔写真" class="hidden">
+      </div>
+
+      <div class="brand-icon">
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M50,15 C65,30 85,45 90,65 C80,80 60,90 50,85 C40,90 20,80 10,65 C15,45 35,30 50,15 Z" fill="#990000" />
+          <path d="M50,30 C60,40 75,55 75,70 C65,75 55,75 50,70 C45,75 35,75 25,70 C25,55 40,40 50,30 Z" fill="#ffffff" />
+          <circle cx="50" cy="65" r="5" fill="#990000"/>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <canvas id="process-canvas" class="hidden"></canvas>
+
+  <script>
+    const imageInput = document.getElementById('image-input');
+    const previewImg = document.getElementById('preview-img');
+    const placeholderText = document.getElementById('placeholder-text');
+    const processCanvas = document.getElementById('process-canvas');
+    const ctx = processCanvas.getContext('2d');
+    const filterRadios = document.querySelectorAll('input[name="filter"]');
+    const adjustControls = document.getElementById('adjust-controls');
+    
+    const zoomSlider = document.getElementById('zoom-slider');
+    const xSlider = document.getElementById('x-slider');
+    const ySlider = document.getElementById('y-slider');
+
+    let originalImage = null;
+
+    function resizePaper() {
+      const wrapper = document.getElementById('preview-wrapper');
+      const paper = document.getElementById('a5-paper');
+      const paperWidthPx = paper.offsetWidth;
+      const targetWidth = wrapper.clientWidth * 0.9;
+      
+      if (paperWidthPx > 0 && targetWidth < paperWidthPx) {
+        const scale = targetWidth / paperWidthPx;
+        paper.style.transform = `scale(${scale})`;
+        paper.style.transformOrigin = 'top center';
+        paper.style.marginBottom = `-${paper.offsetHeight * (1 - scale)}px`;
+      } else {
+        paper.style.transform = 'none';
+        paper.style.marginBottom = '0';
+      }
+    }
+    window.addEventListener('resize', resizePaper);
+    window.addEventListener('load', resizePaper);
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          originalImage = img;
+          placeholderText.classList.add('hidden');
+          previewImg.classList.remove('hidden');
+          adjustControls.classList.remove('hidden');
+          applyFilter();
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function updateTransform() {
+      const scale = zoomSlider.value;
+      const tx = xSlider.value;
+      const ty = ySlider.value;
+      previewImg.style.transform = `scale(${scale}) translate(${tx}%, ${ty}%)`;
+    }
+    zoomSlider.addEventListener('input', updateTransform);
+    xSlider.addEventListener('input', updateTransform);
+    ySlider.addEventListener('input', updateTransform);
+
+    filterRadios.forEach(radio => {
+      radio.addEventListener('change', applyFilter);
+    });
+
+    function applyFilter() {
+      if (!originalImage) return;
+
+      const filterType = document.querySelector('input[name="filter"]:checked').value;
+      const MAX_SIZE = 800;
+      let width = originalImage.width;
+      let height = originalImage.height;
+      
+      if (width > MAX_SIZE || height > MAX_SIZE) {
+        const ratio = Math.min(MAX_SIZE / width, MAX_SIZE / height);
+        width = Math.floor(width * ratio);
+        height = Math.floor(height * ratio);
+      }
+
+      processCanvas.width = width;
+      processCanvas.height = height;
+      ctx.drawImage(originalImage, 0, 0, width, height);
+
+      if (filterType === 'none') {
+        previewImg.src = processCanvas.toDataURL('image/jpeg', 0.8);
+        return;
+      }
+
+      if (filterType === 'line') {
+        processLineArtSafe(ctx, width, height);
+      } else if (filterType === 'sepia') {
+        const imageData = ctx.getImageData(0, 0, width, height);
+        processSepia(imageData);
+        ctx.putImageData(imageData, 0, 0);
+      }
+
+      previewImg.src = processCanvas.toDataURL('image/jpeg', 0.8);
+    }
+
+    function processSepia(imgData) {
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i]; const g = data[i+1]; const b = data[i+2];
+        data[i]     = Math.min(255, (r * 0.393) + (g * 0.769) + (b * 0.189));
+        data[i + 1] = Math.min(255, (r * 0.349) + (g * 0.686) + (b * 0.168));
+        data[i + 2] = Math.min(255, (r * 0.272) + (g * 0.534) + (b * 0.131));
+      }
+    }
+
+    // --- モノクロライン調アルゴリズム (絶対黒つぶれしない手動ピクセル計算版) ---
+    function processLineArtSafe(ctx, width, height) {
+      // 1. グレースケール化
+      const imgData = ctx.getImageData(0, 0, width, height);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        let gray = data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114;
+        data[i] = gray; data[i+1] = gray; data[i+2] = gray;
+      }
+      ctx.putImageData(imgData, 0, 0);
+
+      // 2. グレースケール画像を退避
+      const baseCanvas = document.createElement('canvas');
+      baseCanvas.width = width; baseCanvas.height = height;
+      const baseCtx = baseCanvas.getContext('2d');
+      baseCtx.drawImage(ctx.canvas, 0, 0);
+
+      // 3. 反転してぼかす
+      const blurCanvas = document.createElement('canvas');
+      blurCanvas.width = width; blurCanvas.height = height;
+      const blurCtx = blurCanvas.getContext('2d');
+      blurCtx.filter = 'invert(100%) blur(4px)'; // スマホでも軽いぼかし
+      blurCtx.drawImage(baseCanvas, 0, 0);
+
+      // 4. ブラウザに依存しない「手動での合成計算」
+      const baseData = baseCtx.getImageData(0, 0, width, height).data;
+      const blurData = blurCtx.getImageData(0, 0, width, height).data;
+      const outData = ctx.getImageData(0, 0, width, height);
+      const out = outData.data;
+
+      for (let i = 0; i < out.length; i += 4) {
+        const baseVal = baseData[i];   // 下のレイヤー(グレースケール)
+        const blurVal = blurData[i];   // 上のレイヤー(反転ぼかし)
+        
+        let result;
+        // 覆い焼きカラー(Color Dodge)の数式
+        if (blurVal === 255) {
+          result = 255;
+        } else {
+          result = (baseVal * 255) / (255 - blurVal);
+          if (result > 255) result = 255;
+        }
+
+        // 線を少しハッキリさせるために、乗算(Multiply)相当の処理を少し混ぜる
+        result = (result * baseVal) / 255;
+        
+        // 全体を少し明るく補正
+        result = result * 1.3;
+        if (result > 255) result = 255;
+
+        out[i] = result;
+        out[i+1] = result;
+        out[i+2] = result;
+        out[i+3] = 255; // アルファ値は不透明
+      }
+      ctx.putImageData(outData, 0, 0);
+    }
+  </script>
+</body>
+</html>
